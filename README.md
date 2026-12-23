@@ -1,6 +1,10 @@
 # Financial Fraud Detection Using Machine Learning
 
-![Confusion Matrices](images/confusion_matrices.png)
+## Confusion Matrices
+
+![Confusion Matrices - Random Forest, XGBoost, and LightGBM](Confusion%20Matrices.png)
+
+*Figure 1: Confusion matrices comparing Random Forest, XGBoost, and LightGBM.*
 
 ## Project Overview
 
