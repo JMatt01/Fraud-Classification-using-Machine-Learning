@@ -1,113 +1,211 @@
-# Fraud Classification
+# Financial Fraud Detection Using Machine Learning
 
 ## Project Overview
 
-This project explores the use of machine learning to classify financial transactions as fraudulent or legitimate. Using a synthetic transaction dataset, multiple classification models were trained and evaluated to understand their ability to identify fraudulent activity.
+This project explores the application of machine learning algorithms to classify financial transactions as fraudulent or legitimate.
 
-A key part of the project involved investigating suspiciously high model accuracy, identifying potential data leakage, and evaluating how class imbalance affects fraud detection performance.
+Using a synthetic financial transaction dataset containing 50,000 transactions, three machine learning models were trained and evaluated:
 
-## Objectives
+- Random Forest
+- XGBoost
+- LightGBM
 
-- Explore transaction data and identify patterns associated with fraudulent activity.
+A key focus of this project was investigating unusually high model accuracy, identifying potential data leakage, and evaluating the challenges associated with fraud detection.
+
+The project highlights why accuracy alone is insufficient for evaluating fraud detection systems and demonstrates the importance of precision, recall, and confusion matrices.
+
+## Project Objectives
+
+- Explore financial transaction data and identify patterns associated with fraudulent activity.
+- Investigate potential data leakage and remove problematic features.
 - Train machine learning models to classify fraudulent and legitimate transactions.
-- Compare the performance of different classification algorithms.
+- Compare Random Forest, XGBoost, and LightGBM.
+- Evaluate model performance using accuracy, precision, recall, and F1-score.
+- Investigate the trade-off between detecting fraudulent transactions and minimising false positives.
+
+## Dataset Overview
+
+The project uses a synthetic financial transaction dataset containing 50,000 transactions.
+
+### Class Distribution
+
+| Transaction Type | Count | Percentage |
+|---|---:|---:|
+| Legitimate (0) | 33,933 | 67.87% |
+| Fraudulent (1) | 16,067 | 32.13% |
+| **Total** | **50,000** | **100%** |
+
+The dataset contains approximately 2.11 legitimate transactions for every fraudulent transaction.
+
+Although the dataset is moderately imbalanced, the distribution is not as extreme as that commonly encountered in real-world fraud detection.
+
+This makes it important to evaluate model performance using multiple classification metrics rather than relying solely on accuracy.
 
 ## Methodology
 
-### 1. Data Exploration and Preparation
+### 1. Exploratory Data Analysis
 
-The synthetic transaction dataset was explored to understand its features, class distribution, and potential predictors of fraudulent activity.
+Exploratory Data Analysis (EDA) was performed to understand the dataset's structure, features, and class distribution.
 
-Data preparation involved reviewing feature relevance and identifying columns that could introduce data leakage or fail to generalise to unseen transactions.
+The analysis focused on:
+
+- Examining the distribution of fraudulent and legitimate transactions.
+- Identifying potentially useful predictive features.
+- Investigating relationships between transaction characteristics and fraud labels.
+- Identifying features that could introduce data leakage.
 
 ### 2. Data Leakage Investigation
 
-Initial model evaluation produced suspiciously high accuracy, suggesting that some features might reveal the fraud label directly.
+Initial model evaluation produced unusually high classification accuracy, raising concerns about potential data leakage.
 
-Further feature evaluation identified **Risk Score** as a potential source of data leakage. In this synthetic dataset, the risk score perfectly predicted the fraud label. This near-perfect relationship could allow models to learn the target label rather than meaningful patterns associated with fraudulent behaviour.
+Further investigation identified the **Risk Score** feature as a potential source of target leakage.
 
-The following columns were removed before retraining:
+In the synthetic dataset, Risk Score was observed to perfectly separate fraudulent and legitimate transactions.
 
-- **Risk Score:** Perfectly predicted the fraud label in the synthetic dataset, indicating potential data leakage.
-- **Transaction ID:** Unique identifier that does not provide generalisable predictive information.
-- **User ID:** Unique identifier that does not provide generalisable predictive information.
+This raised concerns that models could rely heavily on this feature rather than learning more generalisable patterns associated with fraudulent behaviour.
+
+To reduce this risk, the following features were excluded before retraining:
+
+| Feature | Reason for Removal |
+|---|---|
+| Risk Score | Perfectly separated the fraud classes, raising concerns about potential target leakage. |
+| Transaction ID | Unique transaction identifier with limited generalisable predictive value. |
+| User ID | User identifier excluded to reduce reliance on identity-specific patterns. |
+
+Removing these features allowed the models to be evaluated using the remaining transaction characteristics.
 
 ### 3. Model Training
 
-Three machine learning algorithms were trained and evaluated:
+Three machine learning algorithms were trained and compared.
 
-- **Random Forest:** An ensemble learning algorithm that combines multiple decision trees to make predictions.
-- **XGBoost:** A gradient boosting algorithm that builds trees sequentially, improving predictions by learning from previous errors.
-- **LightGBM:** A gradient boosting framework designed for efficient model training and handling larger datasets.
+#### Random Forest
+
+Random Forest is an ensemble learning algorithm that combines multiple decision trees to generate predictions.
+
+It can capture nonlinear relationships and interactions between features.
+
+#### XGBoost
+
+XGBoost is a gradient boosting algorithm that builds decision trees sequentially, with each new tree attempting to improve the predictions of the existing ensemble.
+
+#### LightGBM
+
+LightGBM is a gradient boosting framework designed for computational efficiency and effective training on structured datasets.
 
 ### 4. Model Evaluation
 
-The models were evaluated using classification metrics, including:
+The models were evaluated using the following classification metrics:
 
-- **Accuracy:** Overall proportion of correctly classified transactions.
-- **Precision:** Proportion of transactions predicted as fraudulent that were actually fraudulent.
-- **Recall:** Proportion of actual fraudulent transactions correctly identified by the model.
+- **Accuracy:** Proportion of all transactions correctly classified.
+- **Precision:** Proportion of predicted fraudulent transactions that were actually fraudulent.
+- **Recall:** Proportion of actual fraudulent transactions successfully identified.
+- **F1-Score:** Harmonic mean of precision and recall.
+- **Confusion Matrix:** Breakdown of correct and incorrect predictions for each class.
 
-Particular attention was given to fraud precision and recall, as identifying fraudulent transactions while minimising false positives is an important challenge in fraud detection.
+Particular attention was given to fraud precision and recall because fraud detection involves balancing two competing objectives:
+
+1. Detecting as many fraudulent transactions as possible.
+2. Minimising false fraud alerts for legitimate transactions.
 
 ## Model Performance
 
+### Model Comparison
+
+The following results were calculated from the confusion matrices, treating fraudulent transactions as the positive class (1).
+
+| Metric | Random Forest | XGBoost | LightGBM |
+|---|---:|---:|---:|
+| Accuracy | 87.77% | 87.69% | 87.71% |
+| Fraud Precision | 100.00% | 99.57% | 99.67% |
+| Fraud Recall | 61.93% | 61.97% | 61.97% |
+| Fraud F1-Score | 76.49% | 76.43% | 76.46% |
+| False Positives | 0 | 13 | 10 |
+| False Negatives | 1,835 | 1,833 | 1,833 |
+
+### Confusion Matrices
+
+![Confusion Matrices](images/confusion_matrices.png)
+
+*Figure 1: Confusion matrices comparing Random Forest, XGBoost, and LightGBM.*
+
 ### Random Forest
 
-The Random Forest model achieved an overall accuracy of **0.88**.
+Random Forest achieved an overall accuracy of **87.77%**.
 
-Key results:
+**Key Results:**
 
-- **Accuracy: 0.88**
-- **Fraud Precision: 1.00**
-- **Fraud Recall: 0.38**
-- **Legitimate Transaction Recall: 1.00**
+- Accuracy: 87.77%
+- Fraud Precision: 100.00%
+- Fraud Recall: 61.93%
+- False Positives: 0
+- False Negatives: 1,835
 
-The model demonstrated perfect precision for fraud predictions, meaning transactions classified as fraudulent were correctly identified in the evaluation results.
+The model correctly identified 2,985 fraudulent transactions out of 4,820 actual fraud cases.
 
-However, its fraud recall was considerably lower at 0.38. This means the model identified only 38% of actual fraud cases, missing the remaining 62%.
+Its perfect fraud precision indicates that every transaction predicted as fraudulent was genuinely fraudulent in the evaluation dataset.
 
-The results suggest a conservative classification approach: the model avoids false fraud alerts but misses a substantial proportion of fraudulent transactions.
+However, its recall of 61.93% means that approximately 38.07% of fraudulent transactions were missed.
+
+This demonstrates a key limitation: although the model avoids false fraud alerts, it fails to identify a substantial proportion of fraudulent transactions.
 
 ### XGBoost
 
-XGBoost was evaluated as an alternative to Random Forest to determine whether gradient boosting could improve fraud detection.
+XGBoost achieved an overall accuracy of **87.69%**.
 
-Its performance was similar to Random Forest, suggesting that changing the classification algorithm alone did not substantially improve the results.
+**Key Results:**
+
+- Accuracy: 87.69%
+- Fraud Precision: 99.57%
+- Fraud Recall: 61.97%
+- False Positives: 13
+- False Negatives: 1,833
+
+XGBoost correctly identified 2,987 fraudulent transactions.
+
+Compared with Random Forest, it detected two additional fraud cases but incorrectly classified 13 legitimate transactions as fraudulent.
+
+This represents a small improvement in fraud recall at the expense of precision.
+
+Overall, XGBoost demonstrated performance very similar to Random Forest.
 
 ### LightGBM
 
-LightGBM was also tested to compare another gradient boosting approach.
+LightGBM achieved an overall accuracy of **87.71%**.
 
-Its performance was similarly close to the other models. The consistent results suggest that the limitations may be more closely related to the dataset's feature structure and class imbalance than the choice of algorithm.
+**Key Results:**
+
+- Accuracy: 87.71%
+- Fraud Precision: 99.67%
+- Fraud Recall: 61.97%
+- False Positives: 10
+- False Negatives: 1,833
+
+LightGBM correctly identified 2,987 fraudulent transactions, matching XGBoost's fraud detection performance.
+
+However, LightGBM generated only 10 false positives compared with XGBoost's 13.
+
+This resulted in slightly higher precision and accuracy than XGBoost.
+
+Overall, LightGBM provided a marginally better balance between fraud detection and false positives than XGBoost at the evaluated classification threshold.
 
 ## Key Findings
 
-- Initial model accuracy was suspiciously high, highlighting the importance of investigating potential data leakage.
-- Risk Score perfectly predicted the fraud label in the synthetic dataset and was removed before retraining.
-- Transaction ID and User ID were removed because they are unique identifiers that do not provide meaningful generalisable predictive information.
-- Random Forest achieved 0.88 accuracy and 1.00 fraud precision, but only 0.38 fraud recall.
-- XGBoost and LightGBM produced similar performance to Random Forest.
-- The models demonstrated high precision but relatively low fraud recall, prioritising fewer false positives over identifying a larger proportion of fraudulent transactions.
+### 1. Potential Data Leakage Can Produce Misleading Results
 
-## Conclusion
+Initial model evaluation produced unusually high classification performance.
 
-The three models achieved similar performance, demonstrating that strong overall accuracy and precision do not necessarily translate into effective fraud detection.
+Further investigation identified Risk Score as a feature that perfectly separated fraudulent and legitimate transactions in the synthetic dataset.
 
-The Random Forest model achieved perfect fraud precision but only 0.38 fraud recall, meaning it identified 38% of actual fraud cases while missing the remaining 62%.
+This raised concerns about potential target leakage.
 
-The consistency across Random Forest, XGBoost and LightGBM suggests that the dataset's feature structure and class imbalance may be more influential limitations than the choice of algorithm.
+Removing the feature helped evaluate whether the remaining transaction characteristics could support fraud classification.
 
-Further improvements could focus on addressing class imbalance, exploring feature engineering techniques, and experimenting with classification thresholds to improve fraud recall while maintaining an acceptable level of precision.
+This highlights the importance of investigating unusually strong model performance rather than assuming that high accuracy indicates successful learning.
 
-## Tools & Technologies
+### 2. High Precision Does Not Guarantee High Fraud Detection
 
-- **Programming Language:** Python
-- **Data Manipulation:** Pandas, NumPy
-- **Machine Learning:** Scikit-learn, Random Forest, XGBoost, LightGBM
-- **Visualisation:** Matplotlib, Seaborn
-- **Environment:** Jupyter Notebook
+All three models achieved fraud precision above 99%.
 
-## Project Focus
+However, their fraud recall remained approximately 62%.
 
-Fraud Detection · Binary Classification · Exploratory Data Analysis · Data Leakage · Imbalanced Data · Ensemble Learning · Model Evaluation
+This means that although their fraud predictions were highly reliable, the models missed approximately 38% of actual fraudulent transactions
