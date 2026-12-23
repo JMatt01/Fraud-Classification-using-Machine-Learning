@@ -10,9 +10,7 @@ A key part of the project involved investigating suspiciously high model accurac
 
 - Explore transaction data and identify patterns associated with fraudulent activity.
 - Train machine learning models to classify fraudulent and legitimate transactions.
-- Identify and address potential data leakage.
 - Compare the performance of different classification algorithms.
-- Evaluate the trade-off between detecting fraud and avoiding false positives.
 
 ## Methodology
 
