@@ -1,5 +1,7 @@
 # Financial Fraud Detection Using Machine Learning
 
+![Confusion Matrices](images/confusion_matrices.png)
+
 ## Project Overview
 
 This project explores the application of machine learning algorithms to classify financial transactions as fraudulent or legitimate.
